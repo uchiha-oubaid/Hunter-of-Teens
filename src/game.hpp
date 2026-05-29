@@ -12,9 +12,9 @@
 
 enum GameState { MENU, PLAYING, PAUSED, GAME_OVER };
 
-typedef struct {
+/*typedef struct {
     float x, y;
-}Vector;
+}Vector;*/
 
 class Game {
     public:

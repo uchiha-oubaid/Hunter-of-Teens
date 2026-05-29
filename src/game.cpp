@@ -7,6 +7,8 @@
 #include <SDL2/SDL_video.h>
 #include <cstdio>
 #include <SDL2/SDL_image.h>
+#include <unordered_map>
+#include <string>
 
 Game::Game() {}
 Game::~Game() {}
@@ -19,7 +21,9 @@ void Game::init() {
         printf("SDL initialization failed: %s\n", SDL_GetError());
         return;
     }
-    IMG_Init(IMG_INIT_PNG);
+    if (IMG_Init(IMG_INIT_PNG)) {
+        printf("SDL image started...\n");
+    }
     Game::window = SDL_CreateWindow(
             "Hunter Of Teens",
             SDL_WINDOWPOS_CENTERED,
@@ -114,15 +118,21 @@ void Game::handleEvents(SDL_Event e) {
     }
 }
 
+// rendering textures with cache (GOT THE IDEA FROM DEEPSEEK)
+
+std::unordered_map<std::string, SDL_Texture*> textureCache;
 void Game::renderTextue(const char *filepath, SDL_Rect sRect, SDL_Rect dRect) {
-    SDL_Surface *surface = IMG_Load(filepath);
-    SDL_Texture *texture = SDL_CreateTextureFromSurface(Game::renderer, surface);
-    if (texture == NULL || surface == NULL) {
-        perror("There is an error loading the SDL_Texture");
-        return;
+    auto t = textureCache.find(filepath);
+    if (t == textureCache.end()) {
+        SDL_Surface *surface = IMG_Load(filepath);
+        if (surface == NULL) return;
+        SDL_Texture *texture = SDL_CreateTextureFromSurface(Game::renderer, surface);
+        SDL_FreeSurface(surface);
+        if (texture == NULL) return;
+        textureCache[filepath] = texture; 
+        t = textureCache.find(filepath);
     }
-    SDL_FreeSurface(surface);
-    SDL_RenderCopy(Game::renderer, texture, &sRect, &dRect);
+    SDL_RenderCopy(Game::renderer, t->second, &sRect, &dRect);
 }
 
 
@@ -144,7 +154,7 @@ void Game::render() {
                 // buttons rect (TEST)
                 SDL_Rect b_sRect = {0, 0, 32, 16};
                 SDL_Rect b_dRect = {WIDTH/2, HEIGHT/2, 32*4, 16*4};
-                Game::renderTextue("../res/button_atlas.png", b_sRect, b_dRect);
+                Game::renderTextue("/home/lOobaid/code/hunterOfTeens/res/button_atlas.png", b_sRect, b_dRect);
                 SDL_RenderPresent(renderer);
                 break;
             }

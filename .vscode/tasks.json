@@ -2,25 +2,14 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "C++ BUILD",
             "type": "shell",
-            "label": "C++: Build Project",
-            "command": "/usr/bin/g++",
-            "args": [
-                "-g",
-                "-lSDL2",
-                "-lSDL2_image",
-                "./src/*.cpp",
-                "-o",
-                "${workspaceFolder}/build/HoT"
-            ],
+            "command": "make && build/HoT",
+            "problemMatcher": [],
             "group": {
                 "kind": "build",
                 "isDefault": true
-            },
-            "problemMatcher": [
-                "$gcc"
-            ],
-            "detail": "Build all cpp files in workspace root"
+            }
         }
     ]
 }
