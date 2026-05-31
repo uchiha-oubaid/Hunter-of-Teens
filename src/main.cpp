@@ -2,24 +2,29 @@
 #include <SDL2/SDL_stdinc.h>
 #include <SDL2/SDL_timer.h>
 #include "game.hpp"
+#include "timez.hpp"
 
+Game *game = nullptr;
+TimeManager *timeManager = new TimeManager();
+SDL_Event e;
+
+void doGameLogic() {
+    game->handleEvents(e);
+    game->update();
+    game->render();
+}
+
+// for frame cap
 int main() {
-    Game *game = new Game();
-    SDL_Event e;
+    game = new Game();
     game->init();
 
-    // for frame cap
-    int frameDelay = 16;
-    Uint32 frameStart;
-    int frameTime;
     while (game->running) {
-        frameStart = SDL_GetTicks();
-        game->handleEvents(e);
-        game->update();
-        game->render();
-        frameTime = SDL_GetTicks() - frameStart;
-        if (frameTime > frameDelay) {
-            SDL_Delay(frameTime);
+        timeManager->frameStart = SDL_GetTicks();
+        doGameLogic();
+        timeManager->dt = SDL_GetTicks() - timeManager->frameStart;
+        if (timeManager->dt > timeManager->frameDelay) {
+            SDL_Delay(timeManager->dt);
         }
     }
     game->clean();

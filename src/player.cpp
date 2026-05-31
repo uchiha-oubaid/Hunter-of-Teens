@@ -1,13 +1,15 @@
 #include "player.hpp"
-//#include <iostream>
+#include "mathz.hpp"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <SDL2/SDL_rect.h>
 #include <SDL2/SDL_render.h>
+#include <SDL2/SDL_stdinc.h>
 #include <SDL2/SDL_surface.h>
 
 Player::Player() {}
 Player::~Player() {}
+
 
 void Player::init() {
     Player::x = 50;
@@ -28,6 +30,6 @@ void Player::render(SDL_Renderer *rend, SDL_Rect rect) {
 void Player::update() {}
 void Player::jump() {}
 void Player::move(int xFactor, int yFactor) {
-    Player::x += xFactor * Player::speed;
-    Player::y += yFactor * Player::speed;
+    Player::x += lerpz(0, xFactor * Player::speed, 1);
+    Player::y += lerpz(0, yFactor * Player::speed, 1);
 }

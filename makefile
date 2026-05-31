@@ -4,7 +4,7 @@ CFLAGS = `sdl2-config --cflags`
 LIBS = `sdl2-config --libs` -lSDL2_image
 FLAGS = -g -Wall
 TARGET = build/HoT
-SRC = src/main.cpp src/game.cpp src/player.cpp
+SRC = src/*.cpp
 
 # Default target
 all: $(TARGET)

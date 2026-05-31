@@ -1,5 +1,6 @@
 #include "game.hpp"
 #include "player.hpp"
+#include <SDL2/SDL_error.h>
 #include <SDL2/SDL_events.h>
 #include <SDL2/SDL_keycode.h>
 #include <SDL2/SDL_render.h>
@@ -21,8 +22,8 @@ void Game::init() {
         printf("SDL initialization failed: %s\n", SDL_GetError());
         return;
     }
-    if (IMG_Init(IMG_INIT_PNG)) {
-        printf("SDL image started...\n");
+    if (!IMG_Init(IMG_INIT_PNG)) {
+        printf("SDL image had an error: %s\n", SDL_GetError());
     }
     Game::window = SDL_CreateWindow(
             "Hunter Of Teens",
@@ -59,6 +60,7 @@ void Game::handleEvents(SDL_Event e) {
         if (e.type == SDL_QUIT) {
             Game::running = 0;
         }
+
         else if (e.type == SDL_KEYDOWN) {
             if (e.key.keysym.sym == SDLK_F11) {
                 Uint32 flags = SDL_GetWindowFlags(Game::window);
@@ -129,7 +131,7 @@ void Game::renderTextue(const char *filepath, SDL_Rect sRect, SDL_Rect dRect) {
         SDL_Texture *texture = SDL_CreateTextureFromSurface(Game::renderer, surface);
         SDL_FreeSurface(surface);
         if (texture == NULL) return;
-        textureCache[filepath] = texture; 
+        textureCache[filepath] = texture;
         t = textureCache.find(filepath);
     }
     SDL_RenderCopy(Game::renderer, t->second, &sRect, &dRect);
@@ -154,7 +156,8 @@ void Game::render() {
                 // buttons rect (TEST)
                 SDL_Rect b_sRect = {0, 0, 32, 16};
                 SDL_Rect b_dRect = {WIDTH/2, HEIGHT/2, 32*4, 16*4};
-                Game::renderTextue("/home/lOobaid/code/hunterOfTeens/res/button_atlas.png", b_sRect, b_dRect);
+                Game::renderTextue("/home/lOobaid/code/hunterOfTeens/res/button_atlas.png",
+                    b_sRect, b_dRect);
                 SDL_RenderPresent(renderer);
                 break;
             }
