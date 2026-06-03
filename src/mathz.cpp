@@ -1,3 +1,3 @@
 #include "mathz.hpp"
 
-float lerpz(float a, float b, float t) {return a + t * (b - a);}
+float lerpz(double a, double b, double t) {return a + ((b - a) * t);}

@@ -24,7 +24,7 @@ class Game {
         int fullscreen;
         void init();
         void render();
-        void update();
+        void update(double delta);
         void renderTextue(const char *filepath, SDL_Rect sRect, SDL_Rect dRect);
         void handleEvents(SDL_Event e);
         void clean();

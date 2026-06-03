@@ -11,20 +11,37 @@
 #include <unordered_map>
 #include <string>
 
+#define UHEX(color) \
+    ((color) >> (8*3))& 0xFF, \
+    ((color) >> (8*2))& 0xFF, \
+    ((color) >> (8*1))& 0xFF, \
+    ((color) >> (8*0))& 0xFF
+
+
+// COLORS
+#define RED 0xFF0000FF
+#define BLACK 0x00000000
+#define WHITE FxFFFFFFFF
+#define BLUE 0x0000FFFF
+#define GREEN 0x00FF00FF
+
+
 Game::Game() {}
 Game::~Game() {}
 
 Player *player = nullptr;
 p_movement pMovement;
 
-void Game::init() {
-    if (SDL_Init(SDL_INIT_VIDEO) < 0) {
-        printf("SDL initialization failed: %s\n", SDL_GetError());
-        return;
+void scc(int code) {
+    if (code < 0) {
+        fprintf(stderr, "EROOR: code could not work: %s\n", SDL_GetError());
+        exit(1);
     }
-    if (!IMG_Init(IMG_INIT_PNG)) {
-        printf("SDL image had an error: %s\n", SDL_GetError());
-    }
+}
+
+void Game::init(void) {
+    scc(SDL_Init(SDL_INIT_VIDEO));
+    scc(IMG_Init(IMG_INIT_PNG));
     Game::window = SDL_CreateWindow(
             "Hunter Of Teens",
             SDL_WINDOWPOS_CENTERED,
@@ -35,11 +52,12 @@ void Game::init() {
             SDL_WINDOW_RESIZABLE|
             SDL_WINDOW_ALLOW_HIGHDPI);
 
-    if (Game::window == NULL) {
-        printf("Window creation failed: %s\n", SDL_GetError());
+    if (!Game::window) {
+        SDL_DestroyWindow(Game::window);
         SDL_Quit();
         return;
     }
+
 
     Game::renderer = SDL_CreateRenderer(Game::window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (Game::renderer == NULL) {
@@ -143,15 +161,15 @@ void Game::render() {
         case MENU:
             break;
         case PLAYING:
-            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_SetRenderDrawColor(renderer, UHEX(BLACK));
             SDL_RenderClear(renderer);
-            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+            SDL_SetRenderDrawColor(renderer, UHEX(RED));
             player->render(Game::renderer, player->rect);
             SDL_RenderPresent(renderer);
             break;
         case PAUSED:
             {
-                SDL_SetRenderDrawColor(renderer, 0, 0, 255, 255);
+                SDL_SetRenderDrawColor(renderer, UHEX(BLUE));
                 SDL_RenderClear(renderer);
                 // buttons rect (TEST)
                 SDL_Rect b_sRect = {0, 0, 32, 16};
@@ -162,26 +180,26 @@ void Game::render() {
                 break;
             }
         case GAME_OVER:
-            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+            SDL_SetRenderDrawColor(renderer, UHEX(RED));
             SDL_RenderClear(renderer);
             SDL_RenderPresent(renderer);
             break;
     }
 }
 
-void Game::update() {
-    player->rect = {player->x, player->y, 50, 50};
+void Game::update(double delta) {
+    player->rect = {(int)player->x, (int)player->y , 50, 50};
     if (pMovement.right) {
-        player->move(1, 0);
+        player->move(1, 0, delta);
     }
     else if (pMovement.left) {
-        player->move(-1, 0);
+        player->move(-1, 0, delta);
     }
     else if (pMovement.down) {
-        player->move(0, 1);
+        player->move(0, 1, delta);
     }
     else if (pMovement.up) {
-        player->move(0, -1);
+        player->move(0, -1, delta);
     }
 }
 
