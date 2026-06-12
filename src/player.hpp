@@ -20,8 +20,8 @@ class Player {
         void render(SDL_Renderer *rend, SDL_Rect);
         void update();
         void jump();
-        void move(int xFactor, int yFactor);
-        int x, y;
+        void move(int xFactor, int yFactor, double delta);
+        double x, y;
         bool isDead;
         p_movement pMovement;
         double speed, velocity;
