@@ -21,7 +21,7 @@
 // COLORS
 #define RED 0xFF0000FF
 #define BLACK 0x00000000
-#define WHITE FxFFFFFFFF
+#define WHITE 0xFFFFFFFF
 #define BLUE 0x0000FFFF
 #define GREEN 0x00FF00FF
 
@@ -105,7 +105,7 @@ void Game::handleEvents(SDL_Event e) {
             else if (e.key.keysym.sym == SDLK_e) {
                 Game::running = 0;
             }
-            
+
             if (e.key.repeat == 0) {
                 if (e.key.keysym.sym == SDLK_s && !pMovement.up) {
                     pMovement.down = true;
@@ -139,7 +139,6 @@ void Game::handleEvents(SDL_Event e) {
 }
 
 // rendering textures with cache (GOT THE IDEA FROM DEEPSEEK)
-
 std::unordered_map<std::string, SDL_Texture*> textureCache;
 void Game::renderTextue(const char *filepath, SDL_Rect sRect, SDL_Rect dRect) {
     auto t = textureCache.find(filepath);
